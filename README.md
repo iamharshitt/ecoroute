@@ -8,6 +8,10 @@ On a published 10-prompt Ollama run, routing used the 7B model on 4 prompts vers
 
 The [repeated benchmark workflow](https://github.com/iamharshitt/ecoroute/actions/workflows/portfolio-benchmark.yml) runs three paired rounds on 24 labeled prompts covering facts, extraction, arithmetic, and code tracing. Each round shuffles the same prompts with a recorded seed and matches their order across modes. It alternates which mode runs first. The report includes per-type exact-answer scores, large-model calls, failures, latency, and observed Ollama token counts with coverage. The short-answer rubric makes grading repeatable and leaves open-ended quality outside its scope.
 
+In the [published run](evidence/ollama-short-answer/report.md), routing used the 7B model on 36/72 requests versus 72/72, with 62/72 rubric passes versus 59/72. Pooled median latency was 990 ms versus 1,380 ms, and p95 was 4,761 ms versus 4,876 ms. Observed input tokens increased from 3,489 to 7,017. The same 24 prompts repeat across the three rounds, and the score reflects the fixed short-answer rubric.
+
+Rebuild the table from the archived raw results with `python portfolio_benchmark.py report evidence/ollama-short-answer/round-{1,2,3}` in Bash.
+
 With both Ollama models available and the dependencies installed, reproduce a round and report locally.
 
 ```sh

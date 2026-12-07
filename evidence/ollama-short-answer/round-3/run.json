@@ -1,0 +1,9 @@
+{
+  "round": 3,
+  "order": [
+    "ollama-routed",
+    "ollama-large-only"
+  ],
+  "models": "NAME            ID              SIZE      MODIFIED               \nqwen2.5:7b      845dbda0ea48    4.7 GB    Less than a second ago    \nqwen2.5:1.5b    65ec06548149    986 MB    17 seconds ago            \n",
+  "version": "ollama version is 0.40.21"
+}

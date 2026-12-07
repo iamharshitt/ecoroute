@@ -1,0 +1,98 @@
+[
+  {
+    "id": "extract-1",
+    "prompt": "Return the color only. Order 6711 ships two blue chairs on Tuesday."
+  },
+  {
+    "id": "math-5",
+    "prompt": "Solve for x: x divided by 4 equals 9. Output the number only."
+  },
+  {
+    "id": "code-4",
+    "prompt": "What integer does JavaScript console.log([4, 8, 12][1]) print? Output the integer only."
+  },
+  {
+    "id": "math-3",
+    "prompt": "Solve: What integer is 25 percent of 84? Output the number only."
+  },
+  {
+    "id": "fact-2",
+    "prompt": "What is the capital of Japan? Output only its name."
+  },
+  {
+    "id": "fact-6",
+    "prompt": "What is the freezing point of pure water in degrees Celsius at standard pressure? Output the number only."
+  },
+  {
+    "id": "code-2",
+    "prompt": "JavaScript console.log(5 % 3) prints what? Output the integer only."
+  },
+  {
+    "id": "extract-5",
+    "prompt": "Return the rescheduled day only. Friday\u2019s appointment was moved to Monday."
+  },
+  {
+    "id": "extract-4",
+    "prompt": "Return the item marked out of stock only. Stock: bolts 3, nuts 0, washers 10."
+  },
+  {
+    "id": "math-2",
+    "prompt": "Math quiz: What is 17 times 6? Output the number only."
+  },
+  {
+    "id": "code-6",
+    "prompt": "What does JavaScript console.log('ab'.repeat(3)) print? Output only the printed text."
+  },
+  {
+    "id": "math-1",
+    "prompt": "Solve 3x + 15 = 45. Output the value of x as a bare number."
+  },
+  {
+    "id": "fact-4",
+    "prompt": "What is the tallest living land animal? Output its common name only."
+  },
+  {
+    "id": "extract-3",
+    "prompt": "Return the arrival city only. The train from Pune arrived in Mumbai at noon."
+  },
+  {
+    "id": "code-3",
+    "prompt": "Python function quiz: What integer is returned by sum(range(4))? Output the integer only."
+  },
+  {
+    "id": "code-5",
+    "prompt": "Python function quiz: What number does int('101', 2) return? Output the integer only."
+  },
+  {
+    "id": "fact-1",
+    "prompt": "Which planet is known as the Red Planet? Output only its name."
+  },
+  {
+    "id": "fact-3",
+    "prompt": "What element has the symbol Fe? Output just the English name."
+  },
+  {
+    "id": "math-4",
+    "prompt": "Math quiz: What is the median of 9, 2, 14, 3, 7? Output the number only."
+  },
+  {
+    "id": "extract-6",
+    "prompt": "Return the temperature reading only as a bare number. At noon the wind was 10 km/h and the temperature was 19 C."
+  },
+  {
+    "id": "fact-5",
+    "prompt": "What is the largest ocean? Output only its name."
+  },
+  {
+    "id": "math-6",
+    "prompt": "Math quiz: What is the area of a rectangle with sides 8 and 11? Output the number only."
+  },
+  {
+    "id": "code-1",
+    "prompt": "Python function quiz: What does len([3, 1, 4]) return? Output the integer only."
+  },
+  {
+    "id": "extract-2",
+    "prompt": "Return the invoice number only. Client Cedar paid invoice INV-482 on 4 July."
+  }
+]

@@ -1,0 +1,530 @@
+[
+  {
+    "id": "code-3",
+    "prompt_sha256": "622ee518aec3abe2d089a9c23039f277882da7a153c887610ece64e4dfff1a6a",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 48,
+        "output_tokens": 2
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "6",
+    "latency_ms": 8681.686
+  },
+  {
+    "id": "extract-6",
+    "prompt_sha256": "04781472f8b25ae2c26acac45e7ab25d191dcecb9175923980eed19f49552b5c",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 156,
+        "output_tokens": 3
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "19",
+    "latency_ms": 4760.922
+  },
+  {
+    "id": "code-6",
+    "prompt_sha256": "08ef13689576e285fc654859ed75ea993c1a8d2bf6672bfbc1e8e6538a1b70db",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 49,
+        "output_tokens": 4
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "ababab",
+    "latency_ms": 2743.016
+  },
+  {
+    "id": "math-6",
+    "prompt_sha256": "69c85ab6b865e5556b5d8676dbe4f54b3621b4b07be0581eb1ecbeddd7ee61dc",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 53,
+        "output_tokens": 3
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "88",
+    "latency_ms": 2819.922
+  },
+  {
+    "id": "code-4",
+    "prompt_sha256": "c7bc196171b905681cb6818196ee3d5afa4bb8629453e285df146605d5eae504",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 54,
+        "output_tokens": 2
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "8",
+    "latency_ms": 2641.683
+  },
+  {
+    "id": "math-2",
+    "prompt_sha256": "3b008f922e83264dd2bae268cb0a6103f6515c210199143559286ef8621ac2fe",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 46,
+        "output_tokens": 4
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "102",
+    "latency_ms": 2042.889
+  },
+  {
+    "id": "fact-6",
+    "prompt_sha256": "3eccbd65da8114512ff23dd7a25436b98946a5c514732b3797cdab307c501b0c",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 147,
+        "output_tokens": 2
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "0",
+    "latency_ms": 586.248
+  },
+  {
+    "id": "extract-5",
+    "prompt_sha256": "bd0017ac8aa95c0e3006342bfa40cc21087b2ef9407c3fb725d877e4686a5d8e",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 142,
+        "output_tokens": 2
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "Monday",
+    "latency_ms": 442.701
+  },
+  {
+    "id": "extract-4",
+    "prompt_sha256": "4b579e9b65590c85b16b768a21b48001b42130b5649ea8751894b5d165361e30",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 152,
+        "output_tokens": 9
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "Return: Washers 10.",
+    "latency_ms": 844.254
+  },
+  {
+    "id": "extract-1",
+    "prompt_sha256": "02452bdfd8de5856384f197473945c6324480641831e65ded3c2b62aa1d503ce",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 145,
+        "output_tokens": 2
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "blue",
+    "latency_ms": 430.761
+  },
+  {
+    "id": "fact-1",
+    "prompt_sha256": "866085cb004a9db8c1d13596d951b8c82f6f13432e9e498d782997d09e167c3b",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 141,
+        "output_tokens": 3
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "Mars",
+    "latency_ms": 440.954
+  },
+  {
+    "id": "extract-2",
+    "prompt_sha256": "a550cd3b27a14971cf623ae978f961b31cbaa04bfc66505a3cf6256bf31454df",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 147,
+        "output_tokens": 6
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "INV-482",
+    "latency_ms": 691.999
+  },
+  {
+    "id": "fact-2",
+    "prompt_sha256": "206b1d47e2d105670b9bf6af8235a6af895b91d3e3edd01354c7d9b087d25ac4",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 139,
+        "output_tokens": 3
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "Tokyo",
+    "latency_ms": 401.447
+  },
+  {
+    "id": "code-2",
+    "prompt_sha256": "9d46f4f5f9803ae4e62293e12fa043ecf114d82aff0408c02879870b1992c2d1",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 46,
+        "output_tokens": 2
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "2",
+    "latency_ms": 2109.836
+  },
+  {
+    "id": "math-5",
+    "prompt_sha256": "1d9b86f7d268c0b73db5ae995b367d428dcbc4c2b177a6553a43bdb7cd46a31c",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 48,
+        "output_tokens": 9
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "9 * 4 = 36",
+    "latency_ms": 3503.514
+  },
+  {
+    "id": "math-1",
+    "prompt_sha256": "abb48c987181a8afdca6f906416e4e141a6ec4cc4b64f62f09dff4e57a3393db",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 53,
+        "output_tokens": 2
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "5",
+    "latency_ms": 2529.468
+  },
+  {
+    "id": "code-5",
+    "prompt_sha256": "817e97e0877d9296926b6301f910524f1bd7ea0b8c686fdf5408773988f90a3b",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 52,
+        "output_tokens": 19
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "The function `int('101', 2)` returns the integer `5`.",
+    "latency_ms": 5126.226
+  },
+  {
+    "id": "math-3",
+    "prompt_sha256": "725ee42266f8c48e372a3d7bb35ff8d3ceb5361b1d840c1b16e6197db8eaed6a",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 49,
+        "output_tokens": 3
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "21",
+    "latency_ms": 2351.748
+  },
+  {
+    "id": "math-4",
+    "prompt_sha256": "590e1531ba06825e138fc8ef58361606d7c815a9aa3736124acd8f6b6f1f8319",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 58,
+        "output_tokens": 2
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "7",
+    "latency_ms": 2656.277
+  },
+  {
+    "id": "fact-4",
+    "prompt_sha256": "8bf456affebbd6d129a670228572c89dc3f18a9585e7ba75109d85cb0b7bbe31",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 141,
+        "output_tokens": 4
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "Giraffe",
+    "latency_ms": 432.984
+  },
+  {
+    "id": "extract-3",
+    "prompt_sha256": "2e8f145a3e65fe243c0f8afcfaf13635b49a9ebcaad64d3b1680dad811cc1d82",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 143,
+        "output_tokens": 3
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "Mumbai",
+    "latency_ms": 472.959
+  },
+  {
+    "id": "fact-3",
+    "prompt_sha256": "b973c497b5efa408d59db8dced25c35c7519fe81edf4476cda37bbd0ec1a3cce",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 140,
+        "output_tokens": 2
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "Iron",
+    "latency_ms": 406.259
+  },
+  {
+    "id": "code-1",
+    "prompt_sha256": "926888289ea88521a26c9f5d590363edc191f21af7920e6b98bf0e591779d7ab",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:7b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:7b",
+        "input_tokens": 52,
+        "output_tokens": 2
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Ollama (Large)",
+    "answer": "3",
+    "latency_ms": 2214.943
+  },
+  {
+    "id": "fact-5",
+    "prompt_sha256": "41adb069853580dd4bd692e84b09bac83b61e0b5e344ecc833aadcbfa21b7559",
+    "mode": "ollama-routed",
+    "model": "qwen2.5:1.5b",
+    "cloud_input_tokens": 0,
+    "cloud_output_tokens": 0,
+    "ollama_attempts": [
+      {
+        "model": "qwen2.5:1.5b",
+        "input_tokens": 138,
+        "output_tokens": 3
+      }
+    ],
+    "ollama_models": [
+      "qwen2.5:1.5b",
+      "qwen2.5:7b"
+    ],
+    "routed_to": "Local Edge (Tier 2)",
+    "answer": "Pacific Ocean",
+    "latency_ms": 496.731
+  }
+]

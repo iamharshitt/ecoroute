@@ -1,15 +1,5 @@
 name: Repeated portfolio benchmark
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/portfolio-benchmark.yml'
-      - 'portfolio_benchmark.py'
-      - 'input/portfolio-cases.json'
-      - 'main.py'
-      - 'router.py'
-      - 'config.py'
-      - 'benchmark.py'
   workflow_dispatch:
 
 permissions:
@@ -24,6 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
+      OLLAMA_VERSION: '0.40.21'
       OLLAMA_NO_CLOUD: '1'
       OLLAMA_MAX_LOADED_MODELS: '2'
       OLLAMA_KEEP_ALIVE: '30m'
@@ -71,7 +62,7 @@ jobs:
           path: results
       - name: Publish benchmark report
         run: |
-          python portfolio_benchmark.py report results/round-{1,2,3} | tee report.md
+          python portfolio_benchmark.py report results/round-{1,2,3} > report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
