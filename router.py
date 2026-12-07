@@ -3,6 +3,8 @@ import re
 import httpx
 from config import LOCAL_MODEL, OLLAMA_BASE_URL
 
+LOCAL_PROMPT_LIMIT = 2000
+
 COMPLEX_KEYWORDS = re.compile(
     r"\b(?:react|html|integral|math|equation|solve|function|algorithm|regex)\b"
     r"|\b(?:def|class|import|void)\s+\w+|\bconsole\.log\b",
@@ -11,7 +13,11 @@ COMPLEX_KEYWORDS = re.compile(
 
 
 def is_complex_heuristic(prompt: str) -> bool:
-    return bool(COMPLEX_KEYWORDS.search(prompt)) or len(prompt.split()) > 45
+    return (
+        len(prompt) > LOCAL_PROMPT_LIMIT
+        or len(prompt.split()) > 45
+        or bool(COMPLEX_KEYWORDS.search(prompt))
+    )
 
 async def run_local_triage(client: httpx.AsyncClient, prompt: str) -> str:
     system_prompt = (
@@ -26,7 +32,7 @@ async def run_local_triage(client: httpx.AsyncClient, prompt: str) -> str:
         "- Mathematical calculations, algebra, or physics problems.\n"
         "- Deep logic puzzles or highly creative writing."
     )
-    return await generate_ollama(client, LOCAL_MODEL, prompt[:2000], 150, 30.0, system_prompt)
+    return await generate_ollama(client, LOCAL_MODEL, prompt, 150, 30.0, system_prompt)
 
 
 async def generate_ollama(client, model, prompt, max_tokens, timeout, system_prompt=""):

@@ -50,10 +50,18 @@ async def process_task(task, mode, http_client, cloud_client, semaphore):
         }
         if mode in OLLAMA_MODES:
             result["ollama_models"] = [config.LOCAL_MODEL, config.OLLAMA_LARGE_MODEL]
+        else:
+            result["cloud_config"] = {
+                "endpoint_sha256": hashlib.sha256(config.FIREWORKS_BASE_URL.encode()).hexdigest(),
+                "cheap_model": config.CHEAP_CLOUD_MODEL,
+                "heavy_model": config.HEAVY_CLOUD_MODEL,
+                "local_model": config.LOCAL_MODEL,
+                "concurrency": config.MAX_CONCURRENT_TASKS,
+            }
         if not prompt.strip():
             result.update(routed_to="Error", answer="Error: Empty prompt.")
         elif mode in OLLAMA_MODES:
-            direct = mode == "ollama-large-only" or len(prompt) > 2000 or is_complex_heuristic(prompt)
+            direct = mode == "ollama-large-only" or is_complex_heuristic(prompt)
             local_answer = "" if direct else await run_local_triage(http_client, prompt)
             if requires_escalation(local_answer):
                 model = config.OLLAMA_LARGE_MODEL

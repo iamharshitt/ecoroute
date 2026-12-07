@@ -2,6 +2,8 @@
 
 EcoRoute is a local-first prototype for routing a batch of prompts. A keyword and length filter sends potentially complex prompts to the heavier configured Fireworks model. Other prompts go to a local Ollama model first. A local escalation signal or failed response routes the original prompt to the cheaper configured Fireworks model.
 
+On a published 10-prompt Ollama run, routing used the 7B model on 4 prompts versus 10 for the baseline. Median latency was 3.72 s versus 25.27 s, while p95 rose to 73.88 s from 68.84 s. Manual scoring passed 8/10 routed answers and 9/10 baseline answers. The run was a single pass per mode, included model loading, and measured local inference. See the [run](https://github.com/iamharshitt/ecoroute/actions/runs/42674309040) and [per-prompt rubric](https://github.com/iamharshitt/ecoroute/pull/1).
+
 ## Run a benchmark without Docker or an API key
 
 Install [Ollama for Windows](https://docs.ollama.com/windows), start Ollama, and run these commands in PowerShell from the repository root. Python 3.10 or later is required.
@@ -31,7 +33,7 @@ docker run --rm -e FIREWORKS_API_KEY -e ALLOWED_MODELS \
 python benchmark.py output/results.json
 ```
 
-The runner reads input/tasks.json and writes output/results.json. Cloud routes transmit the original prompt to the configured provider. The local stage uses Qwen2.5:1.5B by default and considers up to 2,000 characters per prompt.
+The runner reads input/tasks.json and writes output/results.json. Cloud routes transmit the original prompt to the configured provider. The local stage uses Qwen2.5:1.5B by default and receives the full prompt on eligible routes. Prompts over 2,000 characters go directly to the configured heavier model.
 
 ## Read the benchmark
 
@@ -51,6 +53,6 @@ docker run --rm -e FIREWORKS_API_KEY -e ALLOWED_MODELS \
 python benchmark.py output/routed.json --baseline output/cloud-only.json
 ```
 
-The comparison checks that task IDs and prompt hashes match. It reports route counts, failures, median and p95 processing latency, and observed cloud input and output tokens for each run. Processing latency includes inference and retries after a task acquires its concurrency slot. It excludes queue time and startup. Token totals cover reported usage from final cloud responses. Usage missing from those responses or incurred by failed retry attempts can be absent from the totals. Compare answer quality separately with a fixed scoring rubric before drawing conclusions about the routing trade-off.
+The comparison checks that task IDs and prompt hashes match. For cloud runs it also checks the recorded endpoint fingerprint, model IDs, and concurrency. Regenerate older paired cloud results with the current runner. Standalone reports still accept older results. It reports route counts, failures, median and p95 processing latency, and observed cloud input and output tokens for each run. Processing latency includes inference and retries after a task acquires its concurrency slot. It excludes queue time and startup. Token totals cover reported usage from final cloud responses. Usage missing from those responses or incurred by failed retry attempts can be absent from the totals. Compare answer quality separately with a fixed scoring rubric before drawing conclusions about the routing trade-off.
 
 The batch runner validates inputs before inference and rejects duplicate task IDs. Results retain input order and replace the previous output only after the full batch finishes.

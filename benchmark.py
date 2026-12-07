@@ -41,6 +41,23 @@ def paired_results(routed, baseline):
             row.get("ollama_models") != models for run in (routed, baseline) for row in run
         ):
             raise ValueError("Ollama comparison requires identical model settings across both runs.")
+    else:
+        cloud_config = routed[0].get("cloud_config")
+        if not isinstance(cloud_config, dict) or not all(
+            isinstance(cloud_config.get(key), str) and cloud_config[key].strip()
+            for key in ("endpoint_sha256", "cheap_model", "heavy_model", "local_model")
+        ) or type(cloud_config.get("concurrency")) is not int or cloud_config["concurrency"] < 1:
+            raise ValueError("Cloud comparison requires recorded configuration. Regenerate both runs with the current runner.")
+        for rows, is_baseline in ((routed, False), (baseline, True)):
+            for row in rows:
+                if row.get("cloud_config") != cloud_config:
+                    raise ValueError("Cloud comparison requires identical endpoint, model, and concurrency configuration.")
+                if row["routed_to"] in (CLOUD, "Cloud (Error)"):
+                    allowed = (cloud_config["heavy_model"],) if is_baseline else (
+                        cloud_config["cheap_model"], cloud_config["heavy_model"]
+                    )
+                    if row.get("model") not in allowed:
+                        raise ValueError("Cloud result model does not match the recorded configuration.")
     return baseline_mode
 
 
