@@ -19,7 +19,7 @@ def is_complex_heuristic(prompt: str) -> bool:
         or bool(COMPLEX_KEYWORDS.search(prompt))
     )
 
-async def run_local_triage(client: httpx.AsyncClient, prompt: str) -> str:
+async def run_local_triage(client: httpx.AsyncClient, prompt: str, attempts=None) -> str:
     system_prompt = (
         "You are a highly efficient preliminary triage agent.\n"
         "Your job is to directly answer simple tasks, and ESCALATE hard ones to a senior AI.\n\n"
@@ -32,10 +32,11 @@ async def run_local_triage(client: httpx.AsyncClient, prompt: str) -> str:
         "- Mathematical calculations, algebra, or physics problems.\n"
         "- Deep logic puzzles or highly creative writing."
     )
-    return await generate_ollama(client, LOCAL_MODEL, prompt, 150, 30.0, system_prompt)
+    return await generate_ollama(client, LOCAL_MODEL, prompt, 150, 30.0, system_prompt, attempts)
 
 
-async def generate_ollama(client, model, prompt, max_tokens, timeout, system_prompt=""):
+async def generate_ollama(client, model, prompt, max_tokens, timeout, system_prompt="", attempts=None):
+    usage = {"model": model, "input_tokens": None, "output_tokens": None}
     try:
         response = await client.post(
             f"{OLLAMA_BASE_URL}/api/generate",
@@ -51,10 +52,17 @@ async def generate_ollama(client, model, prompt, max_tokens, timeout, system_pro
         if response.status_code == 200:
             payload = response.json()
             if isinstance(payload, dict):
+                for field, key in (("prompt_eval_count", "input_tokens"), ("eval_count", "output_tokens")):
+                    value = payload.get(field)
+                    if type(value) is int and value >= 0:
+                        usage[key] = value
                 answer = payload.get("response")
                 if isinstance(answer, str) and answer.strip():
                     return answer.strip()
     except (httpx.HTTPError, ValueError):
         pass
+    finally:
+        if attempts is not None:
+            attempts.append(usage)
     
     return "ESCALATE"

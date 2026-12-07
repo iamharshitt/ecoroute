@@ -1,0 +1,79 @@
+name: Repeated portfolio benchmark
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/portfolio-benchmark.yml'
+      - 'portfolio_benchmark.py'
+      - 'input/portfolio-cases.json'
+      - 'main.py'
+      - 'router.py'
+      - 'config.py'
+      - 'benchmark.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    strategy:
+      fail-fast: false
+      matrix:
+        round: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OLLAMA_NO_CLOUD: '1'
+      OLLAMA_MAX_LOADED_MODELS: '2'
+      OLLAMA_KEEP_ALIVE: '30m'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install benchmark tools
+        run: |
+          python -m pip install -r requirements.txt
+          curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/install-ollama.sh"
+          sh "$RUNNER_TEMP/install-ollama.sh"
+          if ! curl -fsS http://localhost:11434/api/version; then
+            ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          fi
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:11434/api/version; then break; fi
+            sleep 1
+          done
+          ollama pull qwen2.5:1.5b
+          ollama pull qwen2.5:7b
+      - name: Run paired benchmark
+        run: |
+          mkdir -p results
+          lscpu > results/cpu.txt
+          python portfolio_benchmark.py run ${{ matrix.round }} results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: round-${{ matrix.round }}
+          path: results/
+
+  report:
+    runs-on: ubuntu-24.04
+    needs: trial
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: round-*
+          path: results
+      - name: Publish benchmark report
+        run: |
+          python portfolio_benchmark.py report results/round-{1,2,3} | tee report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-benchmark-report
+          path: report.md

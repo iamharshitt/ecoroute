@@ -49,6 +49,7 @@ async def process_task(task, mode, http_client, cloud_client, semaphore):
             "cloud_output_tokens": 0,
         }
         if mode in OLLAMA_MODES:
+            result["ollama_attempts"] = []
             result["ollama_models"] = [config.LOCAL_MODEL, config.OLLAMA_LARGE_MODEL]
         else:
             result["cloud_config"] = {
@@ -62,10 +63,11 @@ async def process_task(task, mode, http_client, cloud_client, semaphore):
             result.update(routed_to="Error", answer="Error: Empty prompt.")
         elif mode in OLLAMA_MODES:
             direct = mode == "ollama-large-only" or is_complex_heuristic(prompt)
-            local_answer = "" if direct else await run_local_triage(http_client, prompt)
+            attempts = result["ollama_attempts"]
+            local_answer = "" if direct else await run_local_triage(http_client, prompt, attempts)
             if requires_escalation(local_answer):
                 model = config.OLLAMA_LARGE_MODEL
-                answer = await generate_ollama(http_client, model, prompt, 1200, 180.0)
+                answer = await generate_ollama(http_client, model, prompt, 1200, 180.0, attempts=attempts)
                 result["model"] = model
                 if requires_escalation(answer):
                     result.update(routed_to="Ollama (Error)", answer="Error: Large Ollama model returned no usable answer.")

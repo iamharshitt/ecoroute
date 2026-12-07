@@ -4,6 +4,17 @@ EcoRoute is a local-first prototype for routing a batch of prompts. A keyword an
 
 On a published 10-prompt Ollama run, routing used the 7B model on 4 prompts versus 10 for the baseline. Median latency was 3.72 s versus 25.27 s, while p95 rose to 73.88 s from 68.84 s. Manual scoring passed 8/10 routed answers and 9/10 baseline answers. The run was a single pass per mode, included model loading, and measured local inference. See the [run](https://github.com/iamharshitt/ecoroute/actions/runs/42674309040) and [per-prompt rubric](https://github.com/iamharshitt/ecoroute/pull/1).
 
+## Repeated short-answer benchmark
+
+The [repeated benchmark workflow](https://github.com/iamharshitt/ecoroute/actions/workflows/portfolio-benchmark.yml) runs three paired rounds on 24 labeled prompts covering facts, extraction, arithmetic, and code tracing. Each round shuffles the same prompts with a recorded seed and matches their order across modes. It alternates which mode runs first. The report includes per-type exact-answer scores, large-model calls, failures, latency, and observed Ollama token counts with coverage. The short-answer rubric makes grading repeatable and leaves open-ended quality outside its scope.
+
+With both Ollama models available and the dependencies installed, reproduce a round and report locally.
+
+```sh
+python portfolio_benchmark.py run 1 benchmark-output/round-1
+python portfolio_benchmark.py report benchmark-output/round-1
+```
+
 ## Run a benchmark without Docker or an API key
 
 Install [Ollama for Windows](https://docs.ollama.com/windows), start Ollama, and run these commands in PowerShell from the repository root. Python 3.10 or later is required.
