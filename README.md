@@ -2,7 +2,7 @@
 
 ## See EcoRoute in action
 
-[90-second walkthrough (MP4)](docs/walkthrough.mp4) · [Benchmark report and raw traces](evidence/ollama-short-answer/report.md)
+[Try the interactive demo](https://ecoroute-harshit-malviya.frankforum4.chatgpt.site) · [Watch the 90-second walkthrough](https://ecoroute-harshit-malviya.frankforum4.chatgpt.site/#walkthrough) · [Benchmark report and raw traces](evidence/ollama-short-answer/report.md)
 
 EcoRoute tries a small local model first when a prompt looks simple. It uses the larger model when a prompt looks harder or the small model cannot give a usable answer.
 
