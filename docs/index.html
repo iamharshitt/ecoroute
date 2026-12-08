@@ -1,0 +1,2548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Replay EcoRoute’s published local LLM benchmark and see what the router does when a model times out.">
+<title>EcoRoute — Routing Replay</title>
+<style>
+:root{color-scheme:dark;--ink:#edf5f5;--muted:#a0b9c4;--quiet:#97aeb8;--bg:#07141d;--surface:#0d212c;--surface2:#102a34;--line:#2b4650;--mint:#70ecc0;--amber:#ffd08d;--red:#ffada6;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 77% 1%,#13333d 0,transparent 46%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--mint);text-underline-offset:4px}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
+a:hover{color:white}
+.wrap{max-width:1232px;margin:auto;padding:0 32px}
+header{border-bottom:1px solid var(--line)}
+nav{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{color:var(--ink);font-weight:750;font-size:18px;display:flex;align-items:center;gap:10px}
+.brand svg{height:25px;width:25px;color:var(--mint)}
+nav a{font-size:14px}
+.hero{padding:30px 0 23px;display:grid;grid-template-columns:1.6fr .9fr;align-items:end;gap:26px}
+.eyebrow,.micro{font:700 11px/1.4 var(--mono);letter-spacing:.115em;text-transform:uppercase;color:var(--mint)}
+h1,h2,h3,p{margin:0} h1{font-size:clamp(32px,5vw,62px);line-height:1.04;letter-spacing:-.065em;margin:9px 0}
+h2{font-size:25px;letter-spacing:-.035em;line-height:1.14} h3{font-size:15px;line-height:1.25}
+.hero p,.subtle{color:var(--muted)}
+.side-note{border-left:2px solid var(--line);padding:4px 0 4px 16px;font-size:13px;line-height:1.55}
+.section{padding:18px 0 28px}
+.frame{background:var(--surface);border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 12px 30px #040b1175}
+.frame-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:17px 19px}
+.pill{color:var(--mint);background:#173b3d;border:1px solid #35665e;border-radius:999px;display:inline-block;font:700 11px/1.4 var(--mono);letter-spacing:.055em;padding:5px 9px;white-space:nowrap}
+.pill.mock{color:var(--amber);background:#392e28;border-color:#6f5d4b}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr)}
+aside{padding:15px;background:#0a1b25;border-right:1px solid var(--line)}
+.option{display:block;text-align:left;width:100%;margin:0 0 7px;padding:10px 11px;background:transparent;color:var(--ink);border:1px solid transparent;border-radius:9px;cursor:pointer;font:600 14px/1.35 system-ui}
+.option span{display:block;color:var(--muted);font-size:11px;margin-top:3px;font-weight:400}
+.option:hover{background:var(--surface2)}
+.option[aria-pressed=true]{border-color:#4e9f8d;background:#143736;color:#a9ffe0}
+.controls-title{color:var(--quiet);margin:0 0 7px 10px}
+.controls-title.second{margin-top:16px;color:var(--amber)}
+.lab{min-width:0;padding:17px 20px 19px}
+.lab-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.lab-top p{font-size:13px;color:var(--muted);margin-top:5px}
+.round{font-size:12px;white-space:nowrap;color:var(--muted)}
+select{color:var(--ink);background:#132d39;padding:6px;border:1px solid var(--line);border-radius:7px;font:inherit}
+.prompt{background:#071923;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:13px 0;min-height:52px;font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;gap:8px;margin:0;padding:0}
+.node{min-height:77px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#0b1b25}
+.node b{display:block;font-size:13px;line-height:1.25;margin-bottom:5px}
+.node small{font-size:11px;color:var(--muted);display:block;line-height:1.35}
+.node.on{border-color:#39776a;background:#143231}.node.on b{color:var(--mint)}
+.node.warn{border-color:#6f573a;background:#332923}.node.warn b{color:var(--amber)}
+.node.bad{border-color:#754847;background:#37282c}.node.bad b{color:var(--red)}
+.node.off b{color:var(--muted)}
+.outputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 0}
+.output{background:#102631;border:1px solid var(--line);border-radius:9px;padding:10px 11px;min-height:90px}
+.output .raw{font:14px/1.35 var(--mono);margin:5px 0;overflow-wrap:anywhere}
+.output small{font-size:11px;color:var(--muted)}.output .pass{color:var(--mint)}.output .fail{color:var(--amber)}
+.trace-actions{display:flex;align-items:center;gap:12px;margin-top:11px;font-size:12px;color:var(--muted)}
+.run{border:1px solid #6debc1;background:#65dbb7;color:#092020;padding:6px 11px;border-radius:7px;font:700 12px system-ui;cursor:pointer;white-space:nowrap}
+.run:hover{background:#9df9db}
+.bench{padding:18px 19px;border-top:1px solid var(--line);background:#0d2029}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:13px}
+.kpi{padding:10px 12px;border-left:2px solid #4a8d80;background:#0b1923}
+.kpi.trade{border-color:#ad8458}
+.kpi b{display:block;color:var(--ink);font-size:23px;letter-spacing:-.035em;line-height:1.25}
+.kpi small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.results{position:relative}.result-summary{margin-top:12px;color:var(--muted);font-size:12px}
+details{margin-top:9px;color:var(--muted);font-size:13px}
+summary{cursor:pointer;color:var(--mint);width:fit-content}
+table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line)}
+footer{padding:0 0 24px;color:var(--muted);font-size:13px}
+footer span{margin:0 7px}
+@media(max-width:780px){.hero{grid-template-columns:1fr;gap:10px}.grid{grid-template-columns:200px minmax(0,1fr)}.wrap{padding:0 17px}.kpis{grid-template-columns:repeat(2,1fr)}.lab{padding:12px}.node{padding:6px}.flow{gap:5px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr} aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 5px;border-right:0;border-bottom:1px solid var(--line);padding:10px}.controls-title{grid-column:1/-1;margin:3px 0 1px}.controls-title.second{margin:5px 0 1px}.option{margin:0;padding:8px 7px}.frame-head{padding:13px 12px}.hero{padding:24px 0 10px}.section{padding:13px 0 20px}h2{font-size:21px}.prompt{font-size:12px}.bench{padding:14px 12px}.kpis{gap:6px}.kpi b{font-size:20px}.kpi{padding:8px}.flow{grid-template-columns:1fr}.node{min-height:auto;padding:8px}.node b{margin-bottom:2px}.output{min-height:82px}.output .raw{font-size:12px}.outputs{gap:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Project navigation"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h5m0 0 5-6h7m-12 6 5 6h7"/><circle cx="3" cy="12" r="1.4"/><circle cx="20" cy="6" r="1.4"/><circle cx="20" cy="18" r="1.4"/></svg>EcoRoute</div><a href="https://github.com/iamharshitt/ecoroute">GitHub source ↗</a></nav></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">Portfolio demo / Harshit Malviya</div><h1>Local inference routing.</h1><p>See when a small model is enough and when EcoRoute sends work to a larger one.</p><p><a href="#walkthrough">Watch the 90-second walkthrough</a></p></div><p class="side-note"><strong>Recorded replay.</strong> Recorded Ollama responses and clearly labeled fault tests. No models run in this page; no prompt is sent anywhere.</p></section>
+<section class="section" aria-labelledby="lab-title">
+<div class="frame">
+<div class="frame-head"><h2 id="lab-title">Trace explorer</h2><div id="mode" class="pill">RECORDED BENCHMARK</div></div>
+<div class="grid">
+<aside aria-label="Trace scenarios">
+<div class="micro controls-title">Archive</div>
+<button class="option" data-case="fact-1" aria-pressed="true">01 · Quick fact<span>Small model answers</span></button>
+<button class="option" data-case="math-2" aria-pressed="false">02 · Direct to 7B<span>Heuristic flags the prompt</span></button>
+<button class="option" data-case="extract-4" aria-pressed="false">03 · Rubric miss<span>An answer can still be wrong</span></button>
+<div class="micro controls-title second">Controlled fault tests</div>
+<button class="option" data-case="timeout" aria-pressed="false">04 · Small model timeout<span>Retry with large model</span></button>
+<button class="option" data-case="double" aria-pressed="false">05 · Both attempts fail<span>Return an explicit error</span></button>
+</aside>
+<div class="lab">
+<div class="lab-top"><div><h3 id="case-title">Quick fact</h3><p id="case-note"></p></div><label id="round-label" class="round">Round <select id="round"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label></div>
+<div id="prompt" class="prompt"></div>
+<ol class="flow" id="flow" aria-label="Routing steps"></ol>
+<div class="outputs" id="outputs"></div>
+<div class="trace-actions"><button class="run" id="replay">Replay trace</button><span id="announce" aria-live="polite">Showing one recorded prompt pair.</span></div>
+</div></div>
+<div class="bench" id="results">
+<div class="eyebrow">Measured / 24 unique prompts × 3 rounds</div>
+<div class="kpis" id="kpis"></div>
+<p class="result-summary">Always-7B → routed. Local Ollama benchmark, not a production or cloud-cost claim. Same short-answer rubric in both modes.</p>
+<details id="methods"><summary>Per-round results and methodology</summary><div id="round-table"></div><p>Each round paired the same prompts and model builds, with alternating run order. Pooled results span two CPU types. Latencies include model loading and fallback; observed input tokens include the triage instructions.</p></details>
+</div></div>
+</section>
+<section class="section" id="walkthrough" aria-labelledby="walkthrough-title">
+<div class="frame bench"><h2 id="walkthrough-title">90-second walkthrough</h2>
+<p class="result-summary">A captioned tour of the routing decisions, the two controlled failures, and the benchmark trade-offs.</p>
+<video controls playsinline preload="metadata" width="1600" height="900" style="display:block;width:100%;height:auto;margin-top:14px;border-radius:10px;background:#080f16" aria-labelledby="walkthrough-title"><source src="walkthrough.mp4" type="video/mp4"><a href="walkthrough.mp4">Open the walkthrough video</a></video>
+</div></section>
+<footer><a href="https://github.com/iamharshitt/ecoroute/blob/0feb6bee2b6cd6af152037c246c1fb0cdef0b7e5/evidence/ollama-short-answer/report.md">Benchmark report and raw traces ↗</a><span>·</span><a href="https://github.com/iamharshitt/ecoroute/actions/runs/47755068272">GitHub Actions run ↗</a></footer>
+</main>
+<script id="records" type="application/json">{
+  "revision": "0feb6bee2b6cd6af152037c246c1fb0cdef0b7e5",
+  "routed": {
+    "n": 72,
+    "pass": 62,
+    "large": 36,
+    "p50": 990,
+    "p95": 4761,
+    "tokens": 7017,
+    "failures": 0
+  },
+  "baseline": {
+    "n": 72,
+    "pass": 59,
+    "large": 72,
+    "p50": 1380,
+    "p95": 4876,
+    "tokens": 3489,
+    "failures": 0
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "routed": {
+        "n": 24,
+        "pass": 20,
+        "large": 12,
+        "p50": 2076,
+        "p95": 5126,
+        "tokens": 2339,
+        "failures": 0
+      },
+      "baseline": {
+        "n": 24,
+        "pass": 19,
+        "large": 24,
+        "p50": 2390,
+        "p95": 5155,
+        "tokens": 1163,
+        "failures": 0
+      }
+    },
+    {
+      "round": 2,
+      "routed": {
+        "n": 24,
+        "pass": 21,
+        "large": 12,
+        "p50": 941,
+        "p95": 4466,
+        "tokens": 2339,
+        "failures": 0
+      },
+      "baseline": {
+        "n": 24,
+        "pass": 20,
+        "large": 24,
+        "p50": 1090,
+        "p95": 4456,
+        "tokens": 1163,
+        "failures": 0
+      }
+    },
+    {
+      "round": 3,
+      "routed": {
+        "n": 24,
+        "pass": 21,
+        "large": 12,
+        "p50": 994,
+        "p95": 4587,
+        "tokens": 2339,
+        "failures": 0
+      },
+      "baseline": {
+        "n": 24,
+        "pass": 20,
+        "large": 24,
+        "p50": 1124,
+        "p95": 4555,
+        "tokens": 1163,
+        "failures": 0
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "fact-1",
+      "type": "facts",
+      "prompt": "Which planet is known as the Red Planet? Output only its name.",
+      "answer": "Mars",
+      "samples": [
+        {
+          "routed": {
+            "latency": 440.954,
+            "answer": "Mars",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 141,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1998.423,
+            "answer": "Mars",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 43,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 270.347,
+            "answer": "Mars",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 141,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1091.467,
+            "answer": "Mars",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 43,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 285.83,
+            "answer": "Mars",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 141,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1117.931,
+            "answer": "Mars",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 43,
+                "output_tokens": 3
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "fact-2",
+      "type": "facts",
+      "prompt": "What is the capital of Japan? Output only its name.",
+      "answer": "Tokyo",
+      "samples": [
+        {
+          "routed": {
+            "latency": 401.447,
+            "answer": "Tokyo",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 139,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1825.759,
+            "answer": "Tokyo",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 41,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 256.388,
+            "answer": "Tokyo",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 139,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 974.234,
+            "answer": "Tokyo",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 41,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 297.593,
+            "answer": "Tokyo",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 139,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1079.989,
+            "answer": "Tokyo",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 41,
+                "output_tokens": 3
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "fact-3",
+      "type": "facts",
+      "prompt": "What element has the symbol Fe? Output just the English name.",
+      "answer": "iron",
+      "samples": [
+        {
+          "routed": {
+            "latency": 406.259,
+            "answer": "Iron",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 140,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1752.496,
+            "answer": "Iron",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 42,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 224.802,
+            "answer": "Iron",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 140,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 866.649,
+            "answer": "Iron",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 42,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 217.037,
+            "answer": "Iron",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 140,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 886.856,
+            "answer": "Iron",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 42,
+                "output_tokens": 2
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "fact-4",
+      "type": "facts",
+      "prompt": "What is the tallest living land animal? Output its common name only.",
+      "answer": "giraffe",
+      "samples": [
+        {
+          "routed": {
+            "latency": 432.984,
+            "answer": "Giraffe",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 141,
+                "output_tokens": 4
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2076.618,
+            "answer": "African Elephant",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 43,
+                "output_tokens": 4
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 340.274,
+            "answer": "Giraffe",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 141,
+                "output_tokens": 4
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1311.841,
+            "answer": "African Elephant",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 43,
+                "output_tokens": 4
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 354.693,
+            "answer": "Giraffe",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 141,
+                "output_tokens": 4
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1311.142,
+            "answer": "African Elephant",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 43,
+                "output_tokens": 4
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "fact-5",
+      "type": "facts",
+      "prompt": "What is the largest ocean? Output only its name.",
+      "answer": "Pacific Ocean",
+      "variants": [
+        "Pacific"
+      ],
+      "samples": [
+        {
+          "routed": {
+            "latency": 496.731,
+            "answer": "Pacific Ocean",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 138,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1588.286,
+            "answer": "Pacific Ocean",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 40,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 244.015,
+            "answer": "Pacific Ocean",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 138,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 942.814,
+            "answer": "Pacific Ocean",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 40,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 254.506,
+            "answer": "Pacific Ocean",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 138,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 988.349,
+            "answer": "Pacific Ocean",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 40,
+                "output_tokens": 3
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "fact-6",
+      "type": "facts",
+      "prompt": "What is the freezing point of pure water in degrees Celsius at standard pressure? Output the number only.",
+      "answer": "0",
+      "samples": [
+        {
+          "routed": {
+            "latency": 586.248,
+            "answer": "0",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 147,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2289.423,
+            "answer": "0",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 242.029,
+            "answer": "0",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 147,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 935.781,
+            "answer": "0",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 235.671,
+            "answer": "0",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 147,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 931.593,
+            "answer": "0",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 2
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "extract-1",
+      "type": "extraction",
+      "prompt": "Return the color only. Order 6711 ships two blue chairs on Tuesday.",
+      "answer": "blue",
+      "samples": [
+        {
+          "routed": {
+            "latency": 430.761,
+            "answer": "blue",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 145,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1992.347,
+            "answer": "blue",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 47,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 234.157,
+            "answer": "blue",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 145,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 904.071,
+            "answer": "blue",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 47,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 2251.819,
+            "answer": "blue",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 145,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 4875.963,
+            "answer": "blue",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 47,
+                "output_tokens": 2
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "extract-2",
+      "type": "extraction",
+      "prompt": "Return the invoice number only. Client Cedar paid invoice INV-482 on 4 July.",
+      "answer": "INV-482",
+      "samples": [
+        {
+          "routed": {
+            "latency": 691.999,
+            "answer": "INV-482",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 147,
+                "output_tokens": 6
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2963.336,
+            "answer": "INV-482",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 6
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 2664.272,
+            "answer": "INV-482",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 147,
+                "output_tokens": 6
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1785.096,
+            "answer": "INV-482",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 6
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 492.791,
+            "answer": "INV-482",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 147,
+                "output_tokens": 6
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1840.104,
+            "answer": "INV-482",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 6
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "extract-3",
+      "type": "extraction",
+      "prompt": "Return the arrival city only. The train from Pune arrived in Mumbai at noon.",
+      "answer": "Mumbai",
+      "samples": [
+        {
+          "routed": {
+            "latency": 472.959,
+            "answer": "Mumbai",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 143,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2160.95,
+            "answer": "Mumbai",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 45,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 272.287,
+            "answer": "Mumbai",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 143,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1089.256,
+            "answer": "Mumbai",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 45,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 298.612,
+            "answer": "Mumbai",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 143,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1129.652,
+            "answer": "Mumbai",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 45,
+                "output_tokens": 3
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "extract-4",
+      "type": "extraction",
+      "prompt": "Return the item marked out of stock only. Stock: bolts 3, nuts 0, washers 10.",
+      "answer": "nuts",
+      "samples": [
+        {
+          "routed": {
+            "latency": 844.254,
+            "answer": "Return: Washers 10.",
+            "route": "Local Edge (Tier 2)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 152,
+                "output_tokens": 9
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 5155.302,
+            "answer": "The item marked out of stock is nuts, as the stock is 0.",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 54,
+                "output_tokens": 17
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1041.747,
+            "answer": "bolts 3, nuts 0, washers 10.",
+            "route": "Local Edge (Tier 2)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 152,
+                "output_tokens": 16
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 4143.685,
+            "answer": "The item marked out of stock is nuts, as the stock is 0.",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 54,
+                "output_tokens": 17
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1076.004,
+            "answer": "bolts 3, nuts 0, washers 10.",
+            "route": "Local Edge (Tier 2)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 152,
+                "output_tokens": 16
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 4142.022,
+            "answer": "The item marked out of stock is nuts, as the stock is 0.",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 54,
+                "output_tokens": 17
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "extract-5",
+      "type": "extraction",
+      "prompt": "Return the rescheduled day only. Friday’s appointment was moved to Monday.",
+      "answer": "Monday",
+      "samples": [
+        {
+          "routed": {
+            "latency": 442.701,
+            "answer": "Monday",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 142,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1859.11,
+            "answer": "Monday",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 44,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 229.197,
+            "answer": "Monday",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 142,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 871.694,
+            "answer": "Monday",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 44,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 248.205,
+            "answer": "Monday",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 142,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 915.49,
+            "answer": "Monday",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 44,
+                "output_tokens": 2
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "extract-6",
+      "type": "extraction",
+      "prompt": "Return the temperature reading only as a bare number. At noon the wind was 10 km/h and the temperature was 19 C.",
+      "answer": "19",
+      "samples": [
+        {
+          "routed": {
+            "latency": 4760.922,
+            "answer": "19",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 156,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 3014.127,
+            "answer": "19",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 58,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 449.823,
+            "answer": "19",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 156,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1958.177,
+            "answer": "19",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 58,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 461.291,
+            "answer": "19",
+            "route": "Local Edge (Tier 2)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:1.5b",
+                "input_tokens": 156,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2029.827,
+            "answer": "19",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 58,
+                "output_tokens": 3
+              }
+            ]
+          }
+        }
+      ],
+      "direct": false
+    },
+    {
+      "id": "math-1",
+      "type": "math",
+      "prompt": "Solve 3x + 15 = 45. Output the value of x as a bare number.",
+      "answer": "10",
+      "samples": [
+        {
+          "routed": {
+            "latency": 2529.468,
+            "answer": "5",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2452.688,
+            "answer": "5",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1014.74,
+            "answer": "5",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1017.042,
+            "answer": "5",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1025.99,
+            "answer": "5",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1011.566,
+            "answer": "5",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 2
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    },
+    {
+      "id": "math-2",
+      "type": "math",
+      "prompt": "Math quiz: What is 17 times 6? Output the number only.",
+      "answer": "102",
+      "samples": [
+        {
+          "routed": {
+            "latency": 2042.889,
+            "answer": "102",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 4
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2001.556,
+            "answer": "102",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 4
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1280.191,
+            "answer": "102",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 4
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1414.145,
+            "answer": "102",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 4
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1355.891,
+            "answer": "102",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 4
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1336.253,
+            "answer": "102",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 4
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    },
+    {
+      "id": "math-3",
+      "type": "math",
+      "prompt": "Solve: What integer is 25 percent of 84? Output the number only.",
+      "answer": "21",
+      "samples": [
+        {
+          "routed": {
+            "latency": 2351.748,
+            "answer": "21",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2327.044,
+            "answer": "21",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1153.93,
+            "answer": "21",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1127.266,
+            "answer": "21",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1232.096,
+            "answer": "21",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1139.142,
+            "answer": "21",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 3
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    },
+    {
+      "id": "math-4",
+      "type": "math",
+      "prompt": "Math quiz: What is the median of 9, 2, 14, 3, 7? Output the number only.",
+      "answer": "7",
+      "samples": [
+        {
+          "routed": {
+            "latency": 2656.277,
+            "answer": "7",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 58,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2638.324,
+            "answer": "7",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 58,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 4514.944,
+            "answer": "7",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 58,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 4834.644,
+            "answer": "7",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 58,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1042.107,
+            "answer": "7",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 58,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1038.287,
+            "answer": "7",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 58,
+                "output_tokens": 2
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    },
+    {
+      "id": "math-5",
+      "type": "math",
+      "prompt": "Solve for x: x divided by 4 equals 9. Output the number only.",
+      "answer": "36",
+      "samples": [
+        {
+          "routed": {
+            "latency": 3503.514,
+            "answer": "9 * 4 = 36",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 9
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 3412.049,
+            "answer": "9 * 4 = 36",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 9
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1132.048,
+            "answer": "36",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1124.977,
+            "answer": "36",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 5037.186,
+            "answer": "36",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1155.917,
+            "answer": "36",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 3
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    },
+    {
+      "id": "math-6",
+      "type": "math",
+      "prompt": "Math quiz: What is the area of a rectangle with sides 8 and 11? Output the number only.",
+      "answer": "88",
+      "samples": [
+        {
+          "routed": {
+            "latency": 2819.922,
+            "answer": "88",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2795.991,
+            "answer": "88",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1219.647,
+            "answer": "88",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1226.333,
+            "answer": "88",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 3
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1173.564,
+            "answer": "88",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 3
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1256.193,
+            "answer": "88",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 53,
+                "output_tokens": 3
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    },
+    {
+      "id": "code-1",
+      "type": "code tracing",
+      "prompt": "Python function quiz: What does len([3, 1, 4]) return? Output the integer only.",
+      "answer": "3",
+      "samples": [
+        {
+          "routed": {
+            "latency": 2214.943,
+            "answer": "3",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2538.092,
+            "answer": "3",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 937.9,
+            "answer": "3",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 912.264,
+            "answer": "3",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1023.16,
+            "answer": "3",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1020.896,
+            "answer": "3",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 2
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    },
+    {
+      "id": "code-2",
+      "type": "code tracing",
+      "prompt": "JavaScript console.log(5 % 3) prints what? Output the integer only.",
+      "answer": "2",
+      "samples": [
+        {
+          "routed": {
+            "latency": 2109.836,
+            "answer": "2",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2062.804,
+            "answer": "2",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 930.722,
+            "answer": "2",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 908.453,
+            "answer": "2",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 946.639,
+            "answer": "2",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 937.546,
+            "answer": "2",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 46,
+                "output_tokens": 2
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    },
+    {
+      "id": "code-3",
+      "type": "code tracing",
+      "prompt": "Python function quiz: What integer is returned by sum(range(4))? Output the integer only.",
+      "answer": "6",
+      "samples": [
+        {
+          "routed": {
+            "latency": 8681.686,
+            "answer": "6",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 8959.946,
+            "answer": "6",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 943.514,
+            "answer": "6",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 943.575,
+            "answer": "6",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 964.709,
+            "answer": "6",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 957.678,
+            "answer": "6",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 48,
+                "output_tokens": 2
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    },
+    {
+      "id": "code-4",
+      "type": "code tracing",
+      "prompt": "What integer does JavaScript console.log([4, 8, 12][1]) print? Output the integer only.",
+      "answer": "8",
+      "samples": [
+        {
+          "routed": {
+            "latency": 2641.683,
+            "answer": "8",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 54,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2646.463,
+            "answer": "8",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 54,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1020.567,
+            "answer": "8",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 54,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1018.611,
+            "answer": "8",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 54,
+                "output_tokens": 2
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1076.941,
+            "answer": "8",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 54,
+                "output_tokens": 2
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1050.022,
+            "answer": "8",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 54,
+                "output_tokens": 2
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    },
+    {
+      "id": "code-5",
+      "type": "code tracing",
+      "prompt": "Python function quiz: What number does int('101', 2) return? Output the integer only.",
+      "answer": "5",
+      "samples": [
+        {
+          "routed": {
+            "latency": 5126.226,
+            "answer": "The function `int('101', 2)` returns the integer `5`.",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 19
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 5086.992,
+            "answer": "The function `int('101', 2)` returns the integer `5`.",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 19
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 4465.732,
+            "answer": "The function `int('101', 2)` returns the integer `5`.",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 19
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 4455.653,
+            "answer": "The function `int('101', 2)` returns the integer `5`.",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 19
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 4587.0,
+            "answer": "The function `int('101', 2)` returns the integer `5`.",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 19
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 4555.02,
+            "answer": "The function `int('101', 2)` returns the integer `5`.",
+            "route": "Ollama (Large)",
+            "pass": false,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 52,
+                "output_tokens": 19
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    },
+    {
+      "id": "code-6",
+      "type": "code tracing",
+      "prompt": "What does JavaScript console.log('ab'.repeat(3)) print? Output only the printed text.",
+      "answer": "ababab",
+      "samples": [
+        {
+          "routed": {
+            "latency": 2743.016,
+            "answer": "ababab",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 4
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 2634.533,
+            "answer": "ababab",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 4
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1347.627,
+            "answer": "ababab",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 4
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1350.198,
+            "answer": "ababab",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 4
+              }
+            ]
+          }
+        },
+        {
+          "routed": {
+            "latency": 1452.247,
+            "answer": "ababab",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 4
+              }
+            ]
+          },
+          "baseline": {
+            "latency": 1409.969,
+            "answer": "ababab",
+            "route": "Ollama (Large)",
+            "pass": true,
+            "attempts": [
+              {
+                "model": "qwen2.5:7b",
+                "input_tokens": 49,
+                "output_tokens": 4
+              }
+            ]
+          }
+        }
+      ],
+      "direct": true
+    }
+  ],
+  "faults": {
+    "timeout": {
+      "seen": [
+        {
+          "model": "qwen2.5:1.5b",
+          "status": "Injected read timeout"
+        },
+        {
+          "model": "qwen2.5:7b",
+          "status": "Stubbed answer: Mars"
+        }
+      ],
+      "answer": "Mars",
+      "route": "Ollama (Large)"
+    },
+    "double": {
+      "seen": [
+        {
+          "model": "qwen2.5:1.5b",
+          "status": "Injected read timeout"
+        },
+        {
+          "model": "qwen2.5:7b",
+          "status": "Injected HTTP 503"
+        }
+      ],
+      "answer": "Error: Large Ollama model returned no usable answer.",
+      "route": "Ollama (Error)"
+    }
+  }
+}
+</script>
+<script>
+'use strict';
+const data=JSON.parse(document.querySelector('#records').textContent);
+const doc=id=>document.getElementById(id);
+const nice=n=>n.toLocaleString('en-US');
+const seconds=n=>(n/1000).toFixed(2)+' s';
+const buttons=Array.from(document.querySelectorAll('.option'));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let current='fact-1', sequence=0;
+function add(target,tag,text,cls){const el=document.createElement(tag);el.className=cls||'';el.textContent=text;target.append(el);return el;}
+function flow(name,note,state){
+ const li=add(doc('flow'),'li','','node '+state);
+ add(li,'b',name);add(li,'small',note);
+}
+function output(title,raw,detail,state){
+ const el=add(doc('outputs'),'div','','output');
+ add(el,'h3',title);add(el,'p',raw,'raw');add(el,'small',detail,state);
+}
+const descriptions={
+ 'fact-1':['Quick fact','The heuristic lets a basic factual question go to the small model.'],
+ 'math-2':['Direct to 7B','The prompt matches the keyword rule. No 1.5B call is made.'],
+ 'extract-4':['Rubric miss','In this archived case, neither response follows the requested one-word format.'],
+ 'timeout':['Small model timeout','Injected read timeout; EcoRoute passes the original prompt to the 7B fallback.'],
+ 'double':['Both attempts fail','Injected timeout and HTTP 503; the router returns an error rather than an answer.']
+};
+const defaultMessage=mock=>mock?'Tested router code; model replies are stubbed.':'Showing one recorded prompt pair.';
+function render(){
+ sequence++;
+ const mock=Object.hasOwn(data.faults,current),round=Number(doc('round').value);
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===current)));
+ doc('mode').textContent=mock?'CONTROLLED FAULT TEST':'RECORDED BENCHMARK';
+ doc('mode').classList.toggle('mock',mock);
+ doc('round-label').hidden=mock;
+ [doc('case-title').textContent,doc('case-note').textContent]=descriptions[current];
+ doc('flow').replaceChildren();doc('outputs').replaceChildren();
+ const c=data.cases.find(x=>x.id===(mock?'fact-1':current));
+ doc('prompt').textContent=c.prompt;
+ if(mock){
+  const f=data.faults[current],fail=current==='double';
+  flow('01 · Route check','Basic fact: try small first.','on');
+  flow('02 · Qwen 1.5B',f.seen[0].status,'warn');
+  flow('03 · Qwen 7B',f.seen[1].status,fail?'bad':'on');
+  output('Router result',f.answer,f.route,fail?'fail':'pass');
+  output('What is simulated?','Model responses only.','Original Python routing code; no latency reported.','');
+ }else{
+  const s=c.samples[round-1],fallback=s.routed.attempts.length>1;
+  flow('01 · Route check',c.direct?'Complex keyword → 7B':'No complex keyword → small first','on');
+  flow('02 · Qwen 1.5B',c.direct?'Skipped':fallback?'Escalated':'Returned an answer',c.direct?'off':fallback?'warn':'on');
+  flow('03 · Qwen 7B',c.direct?'Answered directly':fallback?'Attempted fallback':'Not called',c.direct||fallback?'on':'off');
+  for(const [title,r] of [['EcoRoute',s.routed],['Always 7B',s.baseline]]){
+   output(title,r.answer,(r.pass?'Pass':'Miss')+' · expected: '+c.answer+' · '+seconds(r.latency),r.pass?'pass':'fail');
+  }
+ }
+ doc('announce').textContent=defaultMessage(mock);
+}
+function metrics(){
+ const r=data.routed,b=data.baseline;
+ const k=[['7B attempts',b.large+' → '+r.large],['Median latency',seconds(b.p50)+' → '+seconds(r.p50)],['Rubric passes',b.pass+'/'+b.n+' → '+r.pass+'/'+r.n],['Input tokens',nice(b.tokens)+' → '+nice(r.tokens)]];
+ k.forEach(([label,stat],i)=>{let el=add(doc('kpis'),'div','','kpi'+(i===3?' trade':''));add(el,'b',stat);add(el,'small',label);});
+ const table=add(doc('round-table'),'table','');
+ const h=add(table.createTHead(),'tr','');
+ for(const t of ['Round','Median: always 7B → routed','Rubric passes: always 7B → routed'])add(h,'th',t);
+ const tb=table.createTBody();
+ for(const line of data.rounds){let row=tb.insertRow();for(const x of [line.round,seconds(line.baseline.p50)+' → '+seconds(line.routed.p50),line.baseline.pass+'/24 → '+line.routed.pass+'/24'])add(row,'td',x);}
+ add(doc('round-table'),'p','Pooled p95: '+seconds(b.p95)+' → '+seconds(r.p95)+'. Request failures: '+b.failures+' → '+r.failures+'.');
+}
+buttons.forEach(b=>b.addEventListener('click',()=>{current=b.dataset.case;render();}));
+doc('round').addEventListener('change',render);
+doc('replay').addEventListener('click',()=>{
+ const seq=++sequence, nodes=Array.from(doc('flow').children), mock=Object.hasOwn(data.faults,current);
+ doc('announce').textContent='Replaying routing steps…';
+ if(!reduce.matches){nodes.forEach((el,i)=>{setTimeout(()=>{if(seq===sequence)el.animate([{opacity:.42,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:290});},i*250);});}
+ setTimeout(()=>{if(seq===sequence)doc('announce').textContent=defaultMessage(mock);},reduce.matches?0:850);
+});
+metrics();render();
+</script>
+</body></html>

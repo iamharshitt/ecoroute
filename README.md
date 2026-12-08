@@ -1,5 +1,13 @@
 # EcoRoute
 
+## See EcoRoute in action
+
+[90-second walkthrough (MP4)](docs/walkthrough.mp4) · [Benchmark report and raw traces](evidence/ollama-short-answer/report.md)
+
+EcoRoute tries a small local model first when a prompt looks simple. It uses the larger model when a prompt looks harder or the small model cannot give a usable answer.
+
+In three paired rounds on 24 short-answer prompts, routing cut 7B attempts from **72 to 36** and median response time from **1.38 s to 0.99 s**. It passed **62/72** checks versus **59/72** for always using 7B, but used more input tokens. The walkthrough shows saved responses from that benchmark plus two separately labeled failure tests. This was a local Ollama benchmark, not a production test.
+
 EcoRoute is a local-first prototype for routing a batch of prompts. A keyword and length filter sends potentially complex prompts to the heavier configured Fireworks model. Other prompts go to a local Ollama model first. A local escalation signal or failed response routes the original prompt to the cheaper configured Fireworks model.
 
 On a published 10-prompt Ollama run, routing used the 7B model on 4 prompts versus 10 for the baseline. Median latency was 3.72 s versus 25.27 s, while p95 rose to 73.88 s from 68.84 s. Manual scoring passed 8/10 routed answers and 9/10 baseline answers. The run was a single pass per mode, included model loading, and measured local inference. See the [run](https://github.com/iamharshitt/ecoroute/actions/runs/42674309040) and [per-prompt rubric](https://github.com/iamharshitt/ecoroute/pull/1).
